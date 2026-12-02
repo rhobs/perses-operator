@@ -76,6 +76,7 @@ Tests are under `test/e2e/` following the [kuttl convention](https://github.com/
 ```text
 test/e2e/
 ├── kuttl-test.yaml
+├── cross-namespace-secrets/ # Reject Secret references outside the resource's namespace
 ├── global-datasource/      # Global datasource sync
 ├── multi-instance-sync/    # Dashboard/datasource sync across instances
 ├── namespace-isolation/    # Namespace-scoped resource isolation
