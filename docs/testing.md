@@ -77,14 +77,15 @@ Tests are under `test/e2e/` following the [kuttl convention](https://github.com/
 test/e2e/
 ├── kuttl-test.yaml
 ├── cross-namespace-secrets/ # Reject Secret references outside the resource's namespace
-├── global-datasource/      # Global datasource sync
+├── global-datasource/      # Global datasource sync to trusted instances only
 ├── multi-instance-sync/    # Dashboard/datasource sync across instances
 ├── namespace-isolation/    # Namespace-scoped resource isolation
 ├── perses-deployment/      # database.sql → Deployment
 ├── perses-emptydir/        # emptyDir storage
 ├── perses-statefulset/     # database.file → StatefulSet with PVC
 ├── perses-volumes/         # Custom volumes and volume mounts
-└── resource-update/        # Update existing resources and assert reconciliation
+├── resource-update/        # Update existing resources and assert reconciliation
+└── trusted-instances/      # kubernetesAuth and cross-namespace sync limited to trusted namespaces
 ```
 
 - To add a new test case, create a directory under `test/e2e/`.

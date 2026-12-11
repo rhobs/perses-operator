@@ -55,12 +55,16 @@ type PersesClientFactoryWithConfig struct {
 	cache     map[string]clientCacheEntry
 	ttl       time.Duration
 	lastSweep time.Time
+	trust     *InstanceTrust
+	tokenPath string
 }
 
-func NewWithConfig() *PersesClientFactoryWithConfig {
+func NewWithConfig(trust *InstanceTrust) *PersesClientFactoryWithConfig {
 	return &PersesClientFactoryWithConfig{
-		cache: make(map[string]clientCacheEntry),
-		ttl:   defaultClientCacheTTL,
+		cache:     make(map[string]clientCacheEntry),
+		ttl:       defaultClientCacheTTL,
+		trust:     trust,
+		tokenPath: tokenPath,
 	}
 }
 
@@ -203,9 +207,13 @@ func (f *PersesClientFactoryWithConfig) buildClient(ctx context.Context, client 
 	}
 
 	if isKubernetesAuthEnabled(&perses) {
-		tokenBytes, err := os.ReadFile(tokenPath)
+		if !f.trust.IsTrusted(&perses) {
+			return nil, fmt.Errorf("kubernetesAuth is not allowed for Perses instance %s/%s: namespace %q is not listed in --%s",
+				perses.Namespace, perses.Name, perses.Namespace, TrustedInstanceNamespacesFlag)
+		}
+		tokenBytes, err := os.ReadFile(f.tokenPath)
 		if err != nil {
-			return nil, fmt.Errorf("failed to read service account token from %s: %w", tokenPath, err)
+			return nil, fmt.Errorf("failed to read service account token from %s: %w", f.tokenPath, err)
 		}
 		saToken := string(tokenBytes)
 		if saToken == "" {

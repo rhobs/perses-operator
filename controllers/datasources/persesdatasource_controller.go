@@ -57,6 +57,7 @@ type PersesDatasourceReconciler struct {
 	Scheme                *runtime.Scheme
 	Recorder              record.EventRecorder
 	ClientFactory         common.PersesClientFactory
+	InstanceTrust         *common.InstanceTrust
 	Metrics               *operatormetrics.Metrics
 	ReconciliationTracker *operatormetrics.ReconciliationTracker
 }

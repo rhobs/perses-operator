@@ -83,7 +83,7 @@ func TestConfigFingerprint(t *testing.T) {
 }
 
 func TestForgetInstance(t *testing.T) {
-	factory := NewWithConfig()
+	factory := NewWithConfig(nil)
 
 	// Manually populate cache
 	factory.cache["default/perses-1"] = clientCacheEntry{
@@ -112,7 +112,7 @@ func TestForgetInstance(t *testing.T) {
 }
 
 func TestCacheHitTTLExpiry(t *testing.T) {
-	factory := NewWithConfig()
+	factory := NewWithConfig(nil)
 	factory.ttl = 100 * time.Millisecond
 
 	factory.cache["default/perses-1"] = clientCacheEntry{
@@ -137,7 +137,7 @@ func TestCacheHitTTLExpiry(t *testing.T) {
 }
 
 func TestSweepExpiredEntries(t *testing.T) {
-	factory := NewWithConfig()
+	factory := NewWithConfig(nil)
 	factory.ttl = 50 * time.Millisecond
 
 	factory.cache["default/perses-1"] = clientCacheEntry{
@@ -173,7 +173,7 @@ func TestSweepExpiredEntries(t *testing.T) {
 }
 
 func TestSweepSkipsBeforeInterval(t *testing.T) {
-	factory := NewWithConfig()
+	factory := NewWithConfig(nil)
 	factory.ttl = 50 * time.Millisecond
 	factory.lastSweep = time.Now()
 
@@ -193,7 +193,7 @@ func TestSweepSkipsBeforeInterval(t *testing.T) {
 }
 
 func TestClientCacheConcurrency(t *testing.T) {
-	factory := NewWithConfig()
+	factory := NewWithConfig(nil)
 
 	var wg sync.WaitGroup
 	for i := range 10 {
@@ -249,7 +249,7 @@ func TestBuildClientTLSRejectsSecretInAnotherNamespace(t *testing.T) {
 		},
 	}
 
-	factory := NewWithConfig()
+	factory := NewWithConfig(nil)
 	client, err := factory.buildClient(ctx, reader, perses)
 	require.ErrorContains(t, err, "cross-namespace")
 	assert.Nil(t, client)
