@@ -1,0 +1,10 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestStep
+# kuttl only deletes its own test namespace, so clean up the operator namespace explicitly.
+commands:
+  - command: kubectl delete persesdatasource replay-project -n $NAMESPACE --ignore-not-found --timeout=60s
+  - command: kubectl delete perses perses-replay -n perses-operator-system --ignore-not-found --timeout=60s
+  - command: kubectl delete deployment,service,configmap credential-backend -n perses-operator-system --ignore-not-found --timeout=60s
+  - command: kubectl delete secret explicit-replay-key -n perses-operator-system --ignore-not-found
+  # StatefulSet volume claims outlive the StatefulSet.
+  - command: kubectl delete pvc storage-perses-replay-0 -n perses-operator-system --ignore-not-found --timeout=60s

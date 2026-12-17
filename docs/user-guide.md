@@ -13,6 +13,7 @@ This documentation provides information on how to use the Perses Operator custom
 - [Tags](#tags)
 - [Secrets](#secrets)
   - [Secret files](#secret-files)
+- [Trusted Perses Instances](#trusted-perses-instances)
 - [Cache and Watch Filtering](#cache-and-watch-filtering)
 - [Troubleshooting](#troubleshooting)
 
@@ -334,7 +335,7 @@ spec:
     basicAuth:
       type: secret
       name: k8s-basicauth-secret-name
-      namespace: optional-namespacename # if the secret resides in another namespace
+      namespace: monitoring # must be the PersesDatasource's own namespace
       username: "actual-username"
       passwordPath: "password-key-in-secret" # or an actual path if type is `file`
     oauth:
@@ -364,6 +365,13 @@ spec:
 
 > [!NOTE]
 > The `basicAuth` and `oauth` fields are mutually exclusive.
+
+> [!IMPORTANT]
+> Secrets and ConfigMaps referenced with `type: secret` or `type: configmap` must be in the same
+> namespace as the `PersesDatasource` or `Perses` resource. The operator rejects references to other
+> namespaces and marks the resource as degraded with reason `InvalidConfiguration`.
+> `PersesGlobalDatasource` is cluster-scoped and may reference any namespace, so granting `create` or
+> `update` on `persesglobaldatasources` lets a user read any Secret in the cluster through the operator.
 
 ### Secret files
 
@@ -554,6 +562,40 @@ spec:
         defaultValue: 1m
   duration: 1h
 ```
+
+## Trusted Perses Instances
+
+Anyone who can create a `Perses` resource controls the server the operator talks to, including its image.
+To keep the operator's credentials and other tenants' data away from such servers, the operator only
+trusts Perses instances in a configured set of namespaces. By default, this is the namespace the operator
+runs in.
+
+| Behavior | Trusted instance | Untrusted instance |
+| -------- | ---------------- | ------------------ |
+| `spec.client.kubernetesAuth.enable: true` sends the operator's ServiceAccount token | yes | no, resources synced to it are marked degraded with reason `PersesConnectionFailed` |
+| Receives `PersesDashboard` and `PersesDatasource` resources from its own namespace | yes | yes |
+| Receives `PersesDashboard` and `PersesDatasource` resources from other namespaces | yes | no, they are skipped |
+| Receives `PersesGlobalDatasource` resources | yes | no, they are skipped |
+
+`instanceSelector` still applies on top of these rules. An untrusted instance is skipped silently so that
+one tenant's instance cannot mark another tenant's resources as degraded.
+
+### `--trusted-instance-namespaces`
+
+Comma-separated list of trusted namespaces. Setting it replaces the default, so include the operator's
+namespace if instances there should stay trusted.
+
+```sh
+# Trust the operator namespace and a platform namespace
+--trusted-instance-namespaces=perses-operator-system,platform-monitoring
+
+# Trust every namespace (previous behavior). Only use this when every user who can
+# create a Perses resource is also trusted with the operator's ServiceAccount token.
+--trusted-instance-namespaces=*
+```
+
+The operator reads its own namespace from the `POD_NAMESPACE` environment variable or, if unset, from the
+mounted ServiceAccount. When it cannot determine it and the flag is not set, no namespace is trusted.
 
 ## Cache and Watch Filtering
 
