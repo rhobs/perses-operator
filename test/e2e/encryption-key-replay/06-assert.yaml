@@ -1,0 +1,6 @@
+apiVersion: kuttl.dev/v1beta1
+kind: TestAssert
+timeout: 90
+commands:
+  - command: kubectl wait --for=delete statefulset/perses-replay -n perses-operator-system --timeout=60s
+  - command: kubectl wait --for=delete secret/perses-replay-encryption-key -n perses-operator-system --timeout=60s
